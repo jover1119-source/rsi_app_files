@@ -1,0 +1,96 @@
+<?xml version="1.0"?>
+<runscript xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="http://jsbsim.sf.net/JSBSimScript.xsd"
+    name="Energy Kite Run">
+
+    <use aircraft="kite" initialize="reset00"/>
+    
+    <run start="0.0" end="510" dt="0.00833333">
+
+        <property> simulation/notify-time-trigger </property>
+
+        <event name="Time Notify" persistent="true">
+            <description>Output every 5 seconds</description>
+            <condition>simulation/sim-time-sec >= simulation/notify-time-trigger</condition>
+            <set name="simulation/notify-time-trigger" value="5" type="FG_DELTA"/>
+            <notify>
+                <property caption="Time (sec):          "> simulation/sim-time-sec </property>
+                <property caption="Airspeed (kts):      "> velocities/vc-kts </property>
+                <property caption="Altitude AGL (ft):   "> position/h-agl-ft </property>
+                <property caption="Alpha (deg):         "> aero/alpha-deg </property>
+                <property caption="Roll (deg):          "> attitude/phi-deg </property>
+                <property caption="Pitch (deg):         "> attitude/theta-deg </property>
+            </notify>
+        </event>
+
+        <!-- Phase 1: Stable flight check - low throttle to maintain altitude -->
+        <event name="Station Keep">
+            <description>Maintaining altitude with low throttle</description>
+            <condition> simulation/sim-time-sec ge 0.1 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.05"
+                action="FG_RAMP" tc="2.0"/>
+            <notify/>
+        </event>
+
+        <!-- Phase 2: Cut throttle after 30 seconds for energy generation for 2 min -->
+        <event name="Generation">
+            <description>Cut throttle to test unpowered flight</description>
+            <condition> simulation/sim-time-sec ge 30.0 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.0"
+                action="FG_RAMP" tc="3.0"/>
+            <notify>
+                <property caption="Generation phase at: "> position/h-agl-ft </property>
+            </notify>
+        </event>
+
+        <!-- Phase 3: Gaining altitude to continue the run -->
+        <event name="Gain Altitude">
+            <description>Maintain altitude with low throttle</description>
+            <condition> simulation/sim-time-sec ge 150.0 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.06"
+                action="FG_RAMP" tc="1.0"/>
+            <notify/>
+        </event>
+
+        <!-- Phase 4: Cut throttle after 30 seconds for energy generation for 2 min -->
+        <event name="Generation">
+            <description>Cut throttle to test unpowered flight</description>
+            <condition> simulation/sim-time-sec ge 180.0 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.0"
+                action="FG_RAMP" tc="3.0"/>
+            <notify>
+                <property caption="Generation phase at: "> position/h-agl-ft </property>
+            </notify>
+        </event>
+
+        <!-- Phase 5: Gaining altitude to continue the run -->
+        <event name="Gain Altitude">
+            <description>Maintain altitude with partial throttle</description>
+            <condition> simulation/sim-time-sec ge 300.0 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.06"
+                action="FG_RAMP" tc="1.0"/>
+            <notify/>
+        </event>
+
+        <!-- Phase 6: Cut throttle after 30 seconds for energy generation for 2 min -->
+        <event name="Generation">
+            <description>Cut throttle to test unpowered flight</description>
+            <condition> simulation/sim-time-sec ge 360.0 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.0"
+                action="FG_RAMP" tc="3.0"/>
+            <notify>
+                <property caption="Generation phase at: "> position/h-agl-ft </property>
+            </notify>
+        </event>
+
+        <!-- Phase 7: Gaining altitude to continue the run -->
+        <event name="Gain Altitude">
+            <description>Maintain altitude with low throttle</description>
+            <condition> simulation/sim-time-sec ge 480.0 </condition>
+            <set name="fcs/throttle-cmd-norm" value="0.06"
+                action="FG_RAMP" tc="1.0"/>
+            <notify/>
+        </event>
+
+    </run>
+</runscript>
